@@ -18,6 +18,13 @@ function fileStore(file) {
       return true;
     },
     async get(ref) { return load()[ref] || null; },
+    async list(q) {
+      const term = String(q || '').trim().toUpperCase();
+      return Object.values(load())
+        .filter((b) => !term || b.reference.toUpperCase().includes(term))
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+        .slice(0, 500);
+    },
   };
 }
 
@@ -60,6 +67,13 @@ function pgStore(pool) {
     async get(ref) {
       const r = await pool.query('SELECT * FROM bookings WHERE reference = $1', [ref]);
       return r.rows[0] ? toBooking(r.rows[0]) : null;
+    },
+    async list(q) {
+      const term = String(q || '').trim().toUpperCase().replace(/[\\%_]/g, '');
+      const r = term
+        ? await pool.query('SELECT * FROM bookings WHERE UPPER(reference) LIKE $1 ORDER BY created_at DESC LIMIT 500', ['%' + term + '%'])
+        : await pool.query('SELECT * FROM bookings ORDER BY created_at DESC LIMIT 500');
+      return r.rows.map(toBooking);
     },
   };
 }
