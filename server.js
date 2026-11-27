@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const config = require('./config');
 
 const { defaultStore } = require('./store');
+const { createAdmin } = require('./admin');
 
 const PORT = process.env.PORT || 3000;
 
@@ -41,8 +42,9 @@ function quote({ from, to, car, passengers, date }) {
 }
 
 // ---------- التطبيق ----------
-function createApp(store) {
+function createApp(store, admin = createAdmin()) {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '10kb' }));
   const wrap = (fn) => (req, res) => fn(req, res).catch((e) => { console.error(e); res.status(500).json({ error: 'حصلت مشكلة في السيرفر، حاول تاني' }); });
 
@@ -85,7 +87,17 @@ function createApp(store) {
     res.json(b);
   }));
 
+  app.post('/api/admin/login', admin.login);
+  app.post('/api/admin/logout', admin.logout);
+  app.get('/api/admin/session', (req, res) => res.json({ enabled: admin.enabled, authed: admin.isAuthed(req) }));
+  app.get('/api/admin/bookings', admin.requireAuth, wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const list = await store.list(req.query.q);
+    res.json({ count: list.length, bookings: list });
+  }));
+
   app.use('/api', (req, res) => res.status(404).json({ error: 'المسار ده مش موجود' }));
+  app.get('/admin', (req, res) => { res.set('Cache-Control', 'no-store'); res.sendFile(path.join(__dirname, 'public', 'admin.html')); });
   app.use(express.static(path.join(__dirname, 'public')));
   return app;
 }
