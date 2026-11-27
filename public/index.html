@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traveling: رحلتك تبدأ بضغطة</title>
+  <meta name="description" content="مشاوير ورحلات وحجوزات بسعر واضح ومواعيد تعتمد عليها. مشروع تصميم تجريبي.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="nav">
+    <span class="logo"><span class="dot"></span>Traveling</span>
+    <nav class="links" aria-label="الأقسام">
+      <a class="link" href="#services">الخدمات</a>
+      <a class="link" href="#how">كيف نعمل</a>
+      <a class="link" href="#reviews">آراء العملاء</a>
+    </nav>
+    <a class="btn btn-dark" href="#start">احجز</a>
+  </header>
+
+  <section class="hero rise">
+    <p class="eyebrow">الرحلات والمشاوير في مكان واحد</p>
+    <h1>رحلتك تبدأ بضغطة واحدة.</h1>
+    <p class="lead">مشوار لحد البيت، أو سفر لآخر الدنيا. Traveling بيوصلك بسعر واضح ومواعيد تقدر تعتمد عليها.</p>
+
+    <div class="card-box" id="start">
+      <form id="form" novalidate>
+        <div class="grp"><span class="label" id="l-from">من</span><div class="chips" id="from" role="group" aria-labelledby="l-from"></div></div>
+        <button type="button" class="swap" id="swap">⇅ عكس الاتجاه</button>
+        <div class="grp"><span class="label" id="l-to">إلى</span><div class="chips" id="to" role="group" aria-labelledby="l-to"></div></div>
+        <div class="grp"><span class="label" id="l-day">الموعد</span><div class="chips" id="date" role="group" aria-labelledby="l-day"></div></div>
+        <div class="grp"><span class="label" id="l-ride">نوع السيارة</span><div class="chips" id="car" role="group" aria-labelledby="l-ride"></div><span class="small" id="carnote"></span></div>
+        <div class="grp"><span class="label">عدد الركاب</span>
+          <div class="pax"><button type="button" class="stepper" id="less" aria-label="أقل">−</button><output id="paxn" aria-live="polite">2</output><button type="button" class="stepper" id="more" aria-label="أكثر">+</button></div></div>
+        <div class="total"><span class="label">السعر</span><span id="price" aria-live="polite" class="price big">...</span></div>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button type="button" class="btn btn-teal" id="book">احجز رحلتك</button>
+      </form>
+
+      <div id="review" hidden>
+        <h3 class="h3 big">راجع رحلتك</h3>
+        <dl class="sum" id="reviewSum"></dl>
+        <button type="button" class="btn btn-teal" id="confirm">تأكيد الحجز</button>
+        <button type="button" class="btn btn-ghost" id="edit">تعديل</button>
+      </div>
+
+      <div id="done" hidden role="status">
+        <span class="check" aria-hidden="true">✓</span>
+        <h3 class="h3 big">تم تأكيد رحلتك</h3>
+        <p class="p">رقم الحجز <bdi class="code" id="ref"></bdi></p>
+        <dl class="sum" id="doneSum"></dl>
+        <p class="small">ده حجز تجريبي للعرض بس، ومفيش دفع ولا حجز فعلي.</p>
+        <button type="button" class="btn btn-ghost" id="again">احجز رحلة تانية</button>
+      </div>
+    </div>
+
+    <img class="art" src="hero.png" alt="رسم تجريبي لشمس غاربة فوق طريق ساحلي">
+  </section>
+
+  <section class="stats rise" aria-label="أرقام Traveling">
+    <div class="stat"><span class="statv">٢٥٠ ألف+</span><span class="statl">رحلة تمت</span></div>
+    <div class="stat"><span class="statv">٤٫٨ من ٥</span><span class="statl">متوسط التقييم</span></div>
+    <div class="stat"><span class="statv">٢٤ ساعة</span><span class="statl">دعم متواصل</span></div>
+  </section>
+
+  <section class="sec rise" id="services">
+    <h2>كل اللي محتاجه عشان تسافر</h2>
+    <div class="grid">
+      <article class="card"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-6h14l2 6v5h-3v-2H6v2H3zM6 13h12"/></svg><h3 class="h3">مشاوير داخل المدينة</h3><p class="p">اطلب سيارة في ثواني، وشوف السعر قبل ما تركب.</p></article>
+      <article class="card"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V5h6v3M9 12v4M15 12v4"/></svg><h3 class="h3">رحلات بين المحافظات</h3><p class="p">من القاهرة للغردقة ومن طنطا للإسكندرية، بسائق معتمد ومواعيد ثابتة.</p></article>
+      <article class="card"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6h10v14M14 11h6v9M7 10h4M7 14h4M4 20h16"/></svg><h3 class="h3">حجز فنادق وشاليهات</h3><p class="p">أماكن متراجعة كويس، وإلغاء مجاني لحد يوم قبل الوصول.</p></article>
+      <article class="card"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l18-8-5 15-4-6zM12 14l9-9"/></svg><h3 class="h3">استقبال من المطار</h3><p class="p">السواق مستنيك بلافتة باسمك، حتى لو الطيارة اتأخرت.</p></article>
+    </div>
+  </section>
+
+  <section class="sec dark rise" id="how">
+    <h2 class="light">احجز في ٣ خطوات</h2>
+    <ol class="steps">
+      <li class="step"><span class="num">١</span><div><h3 class="h3 light">اختار وجهتك</h3><p class="p soft">حدد المكان اللي رايحه والمعاد.</p></div></li>
+      <li class="step"><span class="num">٢</span><div><h3 class="h3 light">شوف السعر</h3><p class="p soft">سعر ثابت يظهر قبل التأكيد.</p></div></li>
+      <li class="step"><span class="num">٣</span><div><h3 class="h3 light">اتحرك</h3><p class="p soft">تابع سواقك على الخريطة لحد ما يوصلك.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="sec rise" id="lookup">
+    <h2>عندك رقم حجز؟</h2>
+    <form class="lookup" id="lookupForm">
+      <input id="lookupInput" class="input" placeholder="مثال: TRV-1A2B3C" dir="ltr" autocomplete="off" aria-label="رقم الحجز">
+      <button class="btn btn-dark" type="submit">ابحث</button>
+    </form>
+    <div id="lookupOut" class="lookup-out" hidden></div>
+  </section>
+
+  <section class="sec rise" id="reviews">
+    <h2>ناس سافرت معانا</h2>
+    <div class="grid">
+      <figure class="quote"><blockquote>حجزت رحلة الساحل كلها من التطبيق في دقيقتين. السعر هو نفسه اللي اتقالي.</blockquote><figcaption><strong>منى ع.</strong> من القاهرة</figcaption></figure>
+      <figure class="quote"><blockquote>السواق كان مستنيني في المطار قبل ما أطلع من الجمارك. فرق كبير.</blockquote><figcaption><strong>كريم ح.</strong> من الإسكندرية</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="final">
+    <h2>جاهز تتحرك؟</h2>
+    <p class="p">احجز أول رحلة بخصم ٢٠ في المئة.</p>
+    <a class="btn btn-teal" href="#start">احجز أول رحلة</a>
+  </section>
+
+  <footer class="foot">
+    <p><span class="logo"><span class="dot"></span>Traveling</span></p>
+    <p class="small">Traveling شركة خيالية، والصفحة دي مشروع تصميم. الأسعار والأرقام والآراء كلها أمثلة.</p>
+    <p class="small">تصميم الصفحة: زياد مسلحي</p>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
