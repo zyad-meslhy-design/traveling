@@ -90,7 +90,17 @@ function createApp(store) {
   return app;
 }
 
+// الصورة الرئيسية محفوظة كنص (hero.png.b64) عشان الرفع من الموبايل. بنفكها أول تشغيل.
+function ensureHero() {
+  const png = path.join(__dirname, 'public', 'hero.png');
+  const b64 = png + '.b64';
+  if (!fs.existsSync(png) && fs.existsSync(b64)) {
+    fs.writeFileSync(png, Buffer.from(fs.readFileSync(b64, 'utf8').replace(/\s+/g, ''), 'base64'));
+  }
+}
+
 async function start() {
+  ensureHero();
   const store = defaultStore();
   await store.init();
   createApp(store).listen(PORT, () => console.log(`Traveling شغال على المنفذ ${PORT} (التخزين: ${store.kind})`));
