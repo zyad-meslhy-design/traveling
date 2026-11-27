@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Traveling | لوحة الحجوزات</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--hair); margin-bottom: 20px; }
+    .bar .tag { color: var(--ink-2); font-size: 14px; }
+    .login { max-width: 380px; margin: 56px auto 0; display: flex; flex-direction: column; gap: 14px; }
+    .login h1 { font-size: 26px; }
+    .field { min-height: 48px; width: 100%; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hair); background: #fff; font: inherit; color: var(--navy); }
+    .field:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+    .err { margin: 0; color: var(--red); min-height: 24px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat { border: 1px solid var(--hair); border-radius: 16px; background: #fff; padding: 14px 16px; }
+    .stat b { display: block; font-size: 24px; font-weight: 600; }
+    .stat span { color: var(--ink-2); font-size: 14px; }
+    .tools { display: flex; gap: 10px; margin-bottom: 16px; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .bk { border: 1px solid var(--hair); border-radius: 16px; background: #fff; padding: 14px 16px; box-shadow: 0 4px 14px rgba(16,38,52,.05); display: grid; gap: 6px; }
+    .bk .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ref { font-weight: 600; direction: ltr; letter-spacing: .02em; }
+    .route { font-size: 18px; font-weight: 600; }
+    .meta { color: var(--ink-2); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .price { font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; background: #e3f3ef; color: #1d6b5f; font-size: 13px; font-weight: 600; }
+    .empty { text-align: center; color: var(--ink-2); padding: 40px 0; }
+    table { display: none; width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; }
+    th, td { text-align: right; padding: 12px 14px; border-bottom: 1px solid var(--hair); }
+    th { background: var(--sand); color: var(--ink-2); font-weight: 600; font-size: 14px; }
+    td.num, th.num { white-space: nowrap; }
+    @media (min-width: 760px) { table { display: table; } .list { display: none; } .stats { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <span class="logo"><span class="dot"></span>Traveling <span class="tag">&nbsp;| الحجوزات</span></span>
+    <button class="btn btn-ghost" id="out" hidden>تسجيل خروج</button>
+  </header>
+
+  <form class="login" id="login" hidden>
+    <h1>دخول الإدارة</h1>
+    <p class="lead">اكتب كلمة السر عشان تشوف الحجوزات.</p>
+    <input class="field" id="pw" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر" required>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn btn-dark" type="submit">دخول</button>
+  </form>
+
+  <main id="panel" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s-count">0</b><span>عدد الحجوزات</span></div>
+      <div class="stat"><b id="s-sum">0</b><span>إجمالي القيمة (ج.م)</span></div>
+      <div class="stat"><b id="s-last">-</b><span>آخر حجز</span></div>
+    </div>
+    <div class="tools">
+      <input class="field" id="q" type="search" placeholder="ابحث برقم الحجز، مثلا TRV-58D05A" aria-label="بحث برقم الحجز" dir="rtl">
+      <button class="btn btn-teal" id="refresh" type="button">تحديث</button>
+    </div>
+    <div class="list" id="list"></div>
+    <table id="tbl" aria-label="جدول الحجوزات">
+      <thead><tr><th>رقم الحجز</th><th>من</th><th>إلى</th><th>التاريخ</th><th>السيارة</th><th class="num">الركاب</th><th class="num">السعر</th><th>الحالة</th><th>اتسجل</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>مفيش حجوزات تطابق البحث.</p>
+  </main>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat('ar-EG');
+  var df = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' });
+  var dayf = new Intl.DateTimeFormat('ar-EG', { timeZone: 'UTC', dateStyle: 'full' });
+  var statusAr = { confirmed: 'مؤكد' };
+  function show(state) { $('login').hidden = state !== 'login'; $('panel').hidden = state !== 'panel'; $('out').hidden = state !== 'panel'; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function day(s) { return dayf.format(new Date(s + 'T00:00:00Z')); }
+  function render(rows) {
+    var list = $('list'), body = $('tbl').querySelector('tbody');
+    list.textContent = ''; body.textContent = '';
+    var sum = 0;
+    rows.forEach(function (b) {
+      sum += b.price;
+      var when = df.format(new Date(b.createdAt));
+      var st = statusAr[b.status] || b.status;
+      var card = el('article', 'bk');
+      var top = el('div', 'top'); top.appendChild(el('span', 'ref', b.reference)); top.appendChild(el('span', 'badge', st)); card.appendChild(top);
+      card.appendChild(el('div', 'route', b.from + ' ← ' + b.to));
+      var meta = el('div', 'meta');
+      [day(b.date), b.carLabel, nf.format(b.passengers) + ' ركاب', 'اتسجل ' + when].forEach(function (t) { meta.appendChild(el('span', null, t)); });
+      card.appendChild(meta);
+      card.appendChild(el('div', 'price', nf.format(b.price) + ' ' + b.currency));
+      list.appendChild(card);
+      var tr = document.createElement('tr');
+      [[b.reference, 'ref'], [b.from], [b.to], [day(b.date)], [b.carLabel], [nf.format(b.passengers), 'num'], [nf.format(b.price) + ' ' + b.currency, 'num price'], [st], [when, 'num']].forEach(function (c) { tr.appendChild(el('td', c[1] || '', c[0])); });
+      body.appendChild(tr);
+    });
+    $('s-count').textContent = nf.format(rows.length);
+    $('s-sum').textContent = nf.format(sum);
+    $('s-last').textContent = rows.length ? df.format(new Date(rows[0].createdAt)) : '-';
+    $('empty').hidden = rows.length > 0;
+  }
+  function load() {
+    var q = $('q').value.trim();
+    return fetch('/api/admin/bookings?q=' + encodeURIComponent(q), { credentials: 'same-origin' }).then(function (r) {
+      if (r.status === 401) { show('login'); return; }
+      return r.json().then(function (d) { show('panel'); render(d.bookings); });
+    });
+  }
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault(); $('err').textContent = '';
+    fetch('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { $('err').textContent = d.error || 'حصلت مشكلة'; return; } $('pw').value = ''; load(); }); });
+  });
+  $('out').addEventListener('click', function () { fetch('/api/admin/logout', { method: 'POST' }).then(function () { show('login'); }); });
+  $('refresh').addEventListener('click', load);
+  var t; $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(load, 250); });
+  fetch('/api/admin/session').then(function (r) { return r.json(); }).then(function (s) {
+    if (!s.enabled) { show('login'); $('err').textContent = 'لوحة الإدارة مش مفعّلة على السيرفر ده.'; return; }
+    if (s.authed) load(); else show('login');
+  });
+})();
+</script>
+</body>
+</html>
