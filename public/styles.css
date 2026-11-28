@@ -96,3 +96,5 @@ h2 { margin: 0; font-weight: 600; font-size: 28px; line-height: 1.4; }
   .statv { font-size: 28px; }
   .statl { font-size: 14px; }
 }
+
+.demo-note { margin: 12px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--sand); color: var(--ink-2); font-size: 13px; line-height: 1.8; text-align: center; }
